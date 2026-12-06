@@ -1,13 +1,16 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.MovieService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class ListMoviesCommand extends BaseCommand {
 
-    public ListMoviesCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final MovieService movieService;
+
+    public ListMoviesCommand(MovieService movieService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.movieService = movieService;
     }
 
     @Override
@@ -17,6 +20,6 @@ public class ListMoviesCommand extends BaseCommand {
 
     @Override
     public void execute() {
-        view.printMovies(service.getAllMovies());
+        view.printMovies(movieService.getAllMovies());
     }
 }

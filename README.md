@@ -19,7 +19,7 @@
 - `domain.entity` — `Movie`, `Hall`, `Screening` (сеанс), `Ticket`, общий `AbstractEntity`
 - `domain.exception` — `CinemaException`, `ValidationException`, `NotFoundException`
 - `repository` — интерфейсы репозиториев, `repository.impl` — InMemory-реализации
-- `service` — `CinemaService` с бизнес-правилами
+- `service` — доменные сервисы `MovieService`, `HallService`, `ScreeningService`, `TicketService` с бизнес-правилами, `service.validator` — проверки входных данных
 - `ui` — консольный интерфейс; `ui.command` — команды меню (паттерн «Команда»), `ui.Menu` — вызывающая сторона
 
 ## Правила

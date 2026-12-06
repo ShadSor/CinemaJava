@@ -1,7 +1,5 @@
 package ru.cinema.domain.entity;
 
-import ru.cinema.domain.exception.ValidationException;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,26 +20,10 @@ public class Screening extends AbstractEntity<UUID> {
 
     public Screening(UUID id, Movie movie, Hall hall, LocalDateTime startTime, BigDecimal price) {
         super(id);
-        if (movie == null) {
-            throw new ValidationException("У сеанса должен быть фильм");
-        }
-        if (hall == null) {
-            throw new ValidationException("У сеанса должен быть зал");
-        }
-        if (startTime == null) {
-            throw new ValidationException("У сеанса должно быть время начала");
-        }
-        validatePrice(price);
         this.movie = movie;
         this.hall = hall;
         this.startTime = startTime;
         this.price = price;
-    }
-
-    private static void validatePrice(BigDecimal price) {
-        if (price == null || price.signum() < 0) {
-            throw new ValidationException("Цена билета не может быть отрицательной");
-        }
     }
 
     public Movie getMovie() {
@@ -65,7 +47,6 @@ public class Screening extends AbstractEntity<UUID> {
     }
 
     public void setPrice(BigDecimal price) {
-        validatePrice(price);
         this.price = price;
         this.markAsUpdated();
     }

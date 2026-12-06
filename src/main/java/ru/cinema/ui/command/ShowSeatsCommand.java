@@ -1,13 +1,20 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.ScreeningService;
+import ru.cinema.service.TicketService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class ShowSeatsCommand extends BaseCommand {
 
-    public ShowSeatsCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final ScreeningService screeningService;
+    private final TicketService ticketService;
+
+    public ShowSeatsCommand(
+            ScreeningService screeningService, TicketService ticketService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.screeningService = screeningService;
+        this.ticketService = ticketService;
     }
 
     @Override
@@ -17,9 +24,9 @@ public class ShowSeatsCommand extends BaseCommand {
 
     @Override
     public void execute() {
-        chooseScreening().ifPresent(screening -> {
+        chooseScreening(screeningService).ifPresent(screening -> {
             io.println();
-            view.printSeatMap(screening, service.getTicketsOfScreening(screening.getId()));
+            view.printSeatMap(screening, ticketService.getTicketsOfScreening(screening.getId()));
         });
     }
 }

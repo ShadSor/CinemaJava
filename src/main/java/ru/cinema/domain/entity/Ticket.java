@@ -1,7 +1,5 @@
 package ru.cinema.domain.entity;
 
-import ru.cinema.domain.exception.ValidationException;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -19,20 +17,10 @@ public class Ticket extends AbstractEntity<UUID> {
 
     public Ticket(UUID id, Screening screening, int row, int seat, String customerName) {
         super(id);
-        if (screening == null) {
-            throw new ValidationException("Билет должен относиться к сеансу");
-        }
-        if (!screening.getHall().hasSeat(row, seat)) {
-            throw new ValidationException(
-                    String.format("В зале «%s» нет места: ряд %d, место %d", screening.getHall().getName(), row, seat));
-        }
-        if (customerName == null || customerName.isBlank()) {
-            throw new ValidationException("Имя покупателя не может быть пустым");
-        }
         this.screening = screening;
         this.row = row;
         this.seat = seat;
-        this.customerName = customerName.trim();
+        this.customerName = customerName;
         this.price = screening.getPrice();
     }
 

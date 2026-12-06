@@ -1,13 +1,16 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.TicketService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class SearchTicketsCommand extends BaseCommand {
 
-    public SearchTicketsCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final TicketService ticketService;
+
+    public SearchTicketsCommand(TicketService ticketService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.ticketService = ticketService;
     }
 
     @Override
@@ -18,6 +21,6 @@ public class SearchTicketsCommand extends BaseCommand {
     @Override
     public void execute() {
         final String name = io.readNonBlank("  Имя покупателя: ");
-        view.printTickets(service.searchTicketsByCustomer(name));
+        view.printTickets(ticketService.searchTicketsByCustomer(name));
     }
 }

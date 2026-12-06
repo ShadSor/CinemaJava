@@ -30,16 +30,18 @@ public class Menu {
 
     public void run() {
         io.println(LINE);
-        io.println("                        КИНОТЕАТР");
+        io.println(" КИНОТЕАТР");
         io.println(LINE);
         try {
-            while (true) {
+            boolean running = true;
+            while (running) {
                 printMenu();
                 final String choice = io.readLine("Ваш выбор: ").trim();
                 if (choice.equals(EXIT_CHOICE)) {
-                    break;
+                    running = false;
+                } else {
+                    runCommand(choice);
                 }
-                runCommand(choice);
             }
         } catch (NoSuchElementException e) {
             io.println();

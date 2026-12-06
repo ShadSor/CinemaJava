@@ -8,8 +8,14 @@ import ru.cinema.repository.impl.InMemoryHallRepository;
 import ru.cinema.repository.impl.InMemoryMovieRepository;
 import ru.cinema.repository.impl.InMemoryScreeningRepository;
 import ru.cinema.repository.impl.InMemoryTicketRepository;
-import ru.cinema.service.CinemaService;
-import ru.cinema.service.impl.CinemaServiceImpl;
+import ru.cinema.service.HallService;
+import ru.cinema.service.MovieService;
+import ru.cinema.service.ScreeningService;
+import ru.cinema.service.TicketService;
+import ru.cinema.service.impl.HallServiceImpl;
+import ru.cinema.service.impl.MovieServiceImpl;
+import ru.cinema.service.impl.ScreeningServiceImpl;
+import ru.cinema.service.impl.TicketServiceImpl;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 import ru.cinema.ui.Menu;
@@ -42,38 +48,39 @@ public class Main {
         final HallRepository halls = new InMemoryHallRepository();
         final ScreeningRepository screenings = new InMemoryScreeningRepository();
         final TicketRepository tickets = new InMemoryTicketRepository();
-        final CinemaService service = new CinemaServiceImpl(movies, halls, screenings, tickets, clock);
+        final MovieService movieService = new MovieServiceImpl(movies, screenings);
+        final HallService hallService = new HallServiceImpl(halls, screenings);
+        final ScreeningService screeningService =
+                new ScreeningServiceImpl(screenings, tickets, movieService, hallService, clock);
+        final TicketService ticketService = new TicketServiceImpl(tickets, screeningService, clock);
 
         if (!hasFlag(args, "--empty")) {
-            DemoData.fill(service, clock);
+            DemoData.fill(movieService, hallService, screeningService, ticketService, clock);
         }
 
         final ConsoleIo io = new ConsoleIo(new Scanner(System.in));
         final CinemaView view = new CinemaView(io);
-        new Menu(io, buildSections(service, io, view)).run();
-    }
-
-    private static List<MenuSection> buildSections(CinemaService service, ConsoleIo io, CinemaView view) {
-        return List.of(
+        final List<MenuSection> sections = List.of(
                 new MenuSection("Фильмы", List.of(
-                        new ListMoviesCommand(service, io, view),
-                        new AddMovieCommand(service, io, view),
-                        new SearchMoviesCommand(service, io, view),
-                        new DeleteMovieCommand(service, io, view))),
+                        new ListMoviesCommand(movieService, io, view),
+                        new AddMovieCommand(movieService, io, view),
+                        new SearchMoviesCommand(movieService, io, view),
+                        new DeleteMovieCommand(movieService, io, view))),
                 new MenuSection("Залы", List.of(
-                        new ListHallsCommand(service, io, view),
-                        new AddHallCommand(service, io, view),
-                        new DeleteHallCommand(service, io, view))),
+                        new ListHallsCommand(hallService, io, view),
+                        new AddHallCommand(hallService, io, view),
+                        new DeleteHallCommand(hallService, io, view))),
                 new MenuSection("Сеансы", List.of(
-                        new ListScreeningsCommand(service, io, view),
-                        new ScheduleScreeningCommand(service, io, view),
-                        new CancelScreeningCommand(service, io, view),
-                        new ShowSeatsCommand(service, io, view))),
+                        new ListScreeningsCommand(screeningService, io, view),
+                        new ScheduleScreeningCommand(movieService, hallService, screeningService, io, view),
+                        new CancelScreeningCommand(screeningService, io, view),
+                        new ShowSeatsCommand(screeningService, ticketService, io, view))),
                 new MenuSection("Билеты", List.of(
-                        new SellTicketCommand(service, io, view),
-                        new RefundTicketCommand(service, io, view),
-                        new ListTicketsCommand(service, io, view),
-                        new SearchTicketsCommand(service, io, view))));
+                        new SellTicketCommand(screeningService, ticketService, io, view),
+                        new RefundTicketCommand(screeningService, ticketService, io, view),
+                        new ListTicketsCommand(screeningService, ticketService, io, view),
+                        new SearchTicketsCommand(ticketService, io, view))));
+        new Menu(io, sections).run();
     }
 
     private static boolean hasFlag(String[] args, String flag) {

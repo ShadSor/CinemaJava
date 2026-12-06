@@ -1,13 +1,16 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.HallService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class ListHallsCommand extends BaseCommand {
 
-    public ListHallsCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final HallService hallService;
+
+    public ListHallsCommand(HallService hallService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.hallService = hallService;
     }
 
     @Override
@@ -17,6 +20,6 @@ public class ListHallsCommand extends BaseCommand {
 
     @Override
     public void execute() {
-        view.printHalls(service.getAllHalls());
+        view.printHalls(hallService.getAllHalls());
     }
 }

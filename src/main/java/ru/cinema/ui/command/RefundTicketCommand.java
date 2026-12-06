@@ -1,7 +1,8 @@
 package ru.cinema.ui.command;
 
 import ru.cinema.domain.entity.Screening;
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.ScreeningService;
+import ru.cinema.service.TicketService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
@@ -9,8 +10,14 @@ import java.util.Optional;
 
 public class RefundTicketCommand extends BaseCommand {
 
-    public RefundTicketCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final ScreeningService screeningService;
+    private final TicketService ticketService;
+
+    public RefundTicketCommand(
+            ScreeningService screeningService, TicketService ticketService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.screeningService = screeningService;
+        this.ticketService = ticketService;
     }
 
     @Override
@@ -20,14 +27,14 @@ public class RefundTicketCommand extends BaseCommand {
 
     @Override
     public void execute() {
-        final Optional<Screening> screening = chooseScreening();
+        final Optional<Screening> screening = chooseScreening(screeningService);
         if (screening.isEmpty()) {
             return;
         }
         io.println();
-        chooseTicket(screening.get()).ifPresent(ticket -> {
+        chooseTicket(ticketService, screening.get()).ifPresent(ticket -> {
             if (io.confirm("  Вернуть билет «" + ticket + "»?")) {
-                service.refundTicket(ticket.getId());
+                ticketService.refundTicket(ticket.getId());
                 io.println("  Билет возвращён, к возврату: " + view.money(ticket.getPrice()));
             } else {
                 io.println("  Возврат отменён.");

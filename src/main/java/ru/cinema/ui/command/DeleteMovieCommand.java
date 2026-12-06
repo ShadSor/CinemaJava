@@ -1,13 +1,16 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.MovieService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class DeleteMovieCommand extends BaseCommand {
 
-    public DeleteMovieCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final MovieService movieService;
+
+    public DeleteMovieCommand(MovieService movieService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.movieService = movieService;
     }
 
     @Override
@@ -17,9 +20,9 @@ public class DeleteMovieCommand extends BaseCommand {
 
     @Override
     public void execute() {
-        chooseMovie().ifPresent(movie -> {
+        chooseMovie(movieService).ifPresent(movie -> {
             if (io.confirm("  Удалить фильм «" + movie.getTitle() + "»?")) {
-                service.deleteMovie(movie.getId());
+                movieService.deleteMovie(movie.getId());
                 io.println("  Фильм удалён.");
             } else {
                 io.println("  Удаление отменено.");

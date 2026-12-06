@@ -32,43 +32,48 @@ public class ConsoleIo {
     }
 
     public String readNonBlank(String prompt) {
-        while (true) {
-            final String value = readLine(prompt);
-            if (!value.isBlank()) {
-                return value.trim();
-            }
+        String value = readLine(prompt);
+        while (value.isBlank()) {
             println("Это поле нельзя оставлять пустым.");
+            value = readLine(prompt);
         }
+        return value.trim();
     }
 
     public int readInt(String prompt) {
-        while (true) {
+        Integer result = null;
+        while (result == null) {
             try {
-                return Integer.parseInt(readLine(prompt).trim());
+                result = Integer.parseInt(readLine(prompt).trim());
             } catch (NumberFormatException e) {
                 println("Нужно целое число, попробуйте ещё раз.");
             }
         }
+        return result;
     }
 
     public BigDecimal readMoney(String prompt) {
-        while (true) {
+        BigDecimal result = null;
+        while (result == null) {
             try {
-                return new BigDecimal(readLine(prompt).trim().replace(',', '.'));
+                result = new BigDecimal(readLine(prompt).trim().replace(',', '.'));
             } catch (NumberFormatException e) {
                 println("Нужна сумма, например 350 или 450.50.");
             }
         }
+        return result;
     }
 
     public LocalDateTime readDateTime(String prompt) {
-        while (true) {
+        LocalDateTime result = null;
+        while (result == null) {
             try {
-                return LocalDateTime.parse(readLine(prompt).trim(), DATE_TIME);
+                result = LocalDateTime.parse(readLine(prompt).trim(), DATE_TIME);
             } catch (DateTimeParseException e) {
                 println("Не получилось разобрать дату. Пример: 25.11.2026 19:30");
             }
         }
+        return result;
     }
 
     public boolean confirm(String question) {

@@ -4,7 +4,10 @@ import ru.cinema.domain.entity.Hall;
 import ru.cinema.domain.entity.Movie;
 import ru.cinema.domain.entity.Screening;
 import ru.cinema.domain.entity.Ticket;
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.HallService;
+import ru.cinema.service.MovieService;
+import ru.cinema.service.ScreeningService;
+import ru.cinema.service.TicketService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
@@ -13,18 +16,16 @@ import java.util.Optional;
 
 abstract class BaseCommand implements Command {
 
-    protected final CinemaService service;
     protected final ConsoleIo io;
     protected final CinemaView view;
 
-    protected BaseCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        this.service = service;
+    protected BaseCommand(ConsoleIo io, CinemaView view) {
         this.io = io;
         this.view = view;
     }
 
-    protected Optional<Movie> chooseMovie() {
-        final List<Movie> movies = service.getAllMovies();
+    protected Optional<Movie> chooseMovie(MovieService movieService) {
+        final List<Movie> movies = movieService.getAllMovies();
         view.printMovies(movies);
         if (movies.isEmpty()) {
             return Optional.empty();
@@ -32,8 +33,8 @@ abstract class BaseCommand implements Command {
         return io.choose(movies, "  Номер фильма: ");
     }
 
-    protected Optional<Hall> chooseHall() {
-        final List<Hall> halls = service.getAllHalls();
+    protected Optional<Hall> chooseHall(HallService hallService) {
+        final List<Hall> halls = hallService.getAllHalls();
         view.printHalls(halls);
         if (halls.isEmpty()) {
             return Optional.empty();
@@ -41,8 +42,8 @@ abstract class BaseCommand implements Command {
         return io.choose(halls, "  Номер зала: ");
     }
 
-    protected Optional<Screening> chooseScreening() {
-        final List<Screening> screenings = service.getAllScreenings();
+    protected Optional<Screening> chooseScreening(ScreeningService screeningService) {
+        final List<Screening> screenings = screeningService.getAllScreenings();
         view.printScreenings(screenings);
         if (screenings.isEmpty()) {
             return Optional.empty();
@@ -50,8 +51,8 @@ abstract class BaseCommand implements Command {
         return io.choose(screenings, "  Номер сеанса: ");
     }
 
-    protected Optional<Ticket> chooseTicket(Screening screening) {
-        final List<Ticket> tickets = service.getTicketsOfScreening(screening.getId());
+    protected Optional<Ticket> chooseTicket(TicketService ticketService, Screening screening) {
+        final List<Ticket> tickets = ticketService.getTicketsOfScreening(screening.getId());
         view.printTickets(tickets);
         if (tickets.isEmpty()) {
             return Optional.empty();

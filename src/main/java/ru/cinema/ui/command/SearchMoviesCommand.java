@@ -1,13 +1,16 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.MovieService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class SearchMoviesCommand extends BaseCommand {
 
-    public SearchMoviesCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final MovieService movieService;
+
+    public SearchMoviesCommand(MovieService movieService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.movieService = movieService;
     }
 
     @Override
@@ -18,6 +21,6 @@ public class SearchMoviesCommand extends BaseCommand {
     @Override
     public void execute() {
         final String text = io.readNonBlank("  Часть названия: ");
-        view.printMovies(service.searchMovies(text));
+        view.printMovies(movieService.searchMovies(text));
     }
 }

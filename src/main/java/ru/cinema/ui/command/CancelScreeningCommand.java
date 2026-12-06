@@ -1,13 +1,16 @@
 package ru.cinema.ui.command;
 
-import ru.cinema.service.CinemaService;
+import ru.cinema.service.ScreeningService;
 import ru.cinema.ui.CinemaView;
 import ru.cinema.ui.ConsoleIo;
 
 public class CancelScreeningCommand extends BaseCommand {
 
-    public CancelScreeningCommand(CinemaService service, ConsoleIo io, CinemaView view) {
-        super(service, io, view);
+    private final ScreeningService screeningService;
+
+    public CancelScreeningCommand(ScreeningService screeningService, ConsoleIo io, CinemaView view) {
+        super(io, view);
+        this.screeningService = screeningService;
     }
 
     @Override
@@ -17,9 +20,9 @@ public class CancelScreeningCommand extends BaseCommand {
 
     @Override
     public void execute() {
-        chooseScreening().ifPresent(screening -> {
+        chooseScreening(screeningService).ifPresent(screening -> {
             if (io.confirm("  Отменить сеанс «" + screening + "»?")) {
-                service.cancelScreening(screening.getId());
+                screeningService.cancelScreening(screening.getId());
                 io.println("  Сеанс отменён.");
             } else {
                 io.println("  Отмена не выполнена.");
