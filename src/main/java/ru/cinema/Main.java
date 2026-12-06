@@ -1,13 +1,15 @@
 package ru.cinema;
 
+import ru.cinema.config.DatabaseConfig;
+import ru.cinema.config.DatabaseMigration;
 import ru.cinema.repository.HallRepository;
 import ru.cinema.repository.MovieRepository;
 import ru.cinema.repository.ScreeningRepository;
 import ru.cinema.repository.TicketRepository;
-import ru.cinema.repository.impl.InMemoryHallRepository;
-import ru.cinema.repository.impl.InMemoryMovieRepository;
-import ru.cinema.repository.impl.InMemoryScreeningRepository;
-import ru.cinema.repository.impl.InMemoryTicketRepository;
+import ru.cinema.repository.jdbc.JdbcHallRepository;
+import ru.cinema.repository.jdbc.JdbcMovieRepository;
+import ru.cinema.repository.jdbc.JdbcScreeningRepository;
+import ru.cinema.repository.jdbc.JdbcTicketRepository;
 import ru.cinema.service.HallService;
 import ru.cinema.service.MovieService;
 import ru.cinema.service.ScreeningService;
@@ -36,6 +38,7 @@ import ru.cinema.ui.command.SearchTicketsCommand;
 import ru.cinema.ui.command.SellTicketCommand;
 import ru.cinema.ui.command.ShowSeatsCommand;
 
+import javax.sql.DataSource;
 import java.time.Clock;
 import java.util.List;
 import java.util.Scanner;
@@ -43,18 +46,29 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
+        final DataSource dataSource;
+        try {
+            dataSource = DatabaseConfig.createDataSource();
+            DatabaseMigration.migrate(dataSource);
+        } catch (RuntimeException e) {
+            System.out.println("Не удалось подключиться к базе данных.");
+            System.out.println("Проверьте, что PostgreSQL запущен: docker compose up -d db");
+            return;
+        }
+
+        final MovieRepository movies = new JdbcMovieRepository(dataSource);
+        final HallRepository halls = new JdbcHallRepository(dataSource);
+        final ScreeningRepository screenings = new JdbcScreeningRepository(dataSource, movies, halls);
+        final TicketRepository tickets = new JdbcTicketRepository(dataSource, screenings);
+
         final Clock clock = Clock.systemDefaultZone();
-        final MovieRepository movies = new InMemoryMovieRepository();
-        final HallRepository halls = new InMemoryHallRepository();
-        final ScreeningRepository screenings = new InMemoryScreeningRepository();
-        final TicketRepository tickets = new InMemoryTicketRepository();
         final MovieService movieService = new MovieServiceImpl(movies, screenings);
         final HallService hallService = new HallServiceImpl(halls, screenings);
         final ScreeningService screeningService =
                 new ScreeningServiceImpl(screenings, tickets, movieService, hallService, clock);
         final TicketService ticketService = new TicketServiceImpl(tickets, screeningService, clock);
 
-        if (!hasFlag(args, "--empty")) {
+        if (!hasFlag(args, "--empty") && movies.findAll().isEmpty() && halls.findAll().isEmpty()) {
             DemoData.fill(movieService, hallService, screeningService, ticketService, clock);
         }
 

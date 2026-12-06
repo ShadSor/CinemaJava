@@ -1,7 +1,20 @@
 # CinemaJava
 
 Консольное приложение для кинотеатра: фильмы, залы, сеансы и продажа билетов.
-Данные хранятся в памяти и пропадают при выходе из программы.
+Данные хранятся в PostgreSQL.
+
+## База данных
+
+Для работы нужен PostgreSQL. Схема создаётся автоматически миграциями Flyway при запуске приложения.
+
+Базу можно поднять в Docker:
+
+```
+docker compose up -d db
+```
+
+Параметры подключения задаются переменными окружения `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
+По умолчанию используются `jdbc:postgresql://127.0.0.1:5434/cinema`, пользователь `cinema` и пароль `cinema`.
 
 ## Запуск
 
@@ -11,16 +24,24 @@
 
 На Windows: `gradlew.bat run --console=plain`. Флаг `--console=plain` нужен, чтобы меню нормально читало ввод.
 
-При старте загружаются демо-данные (несколько фильмов, залы, сеансы на завтра и пара билетов).
-Чтобы начать с пустого кинотеатра: `./gradlew run --console=plain --args="--empty"`.
+При первом запуске на пустой базе загружаются демо-данные (несколько фильмов, залы, сеансы на завтра и пара билетов).
+Чтобы не загружать их: `./gradlew run --console=plain --args="--empty"`.
+
+## Запуск в Docker
+
+```
+docker compose run --rm app
+```
 
 ## Структура
 
 - `domain.entity` — `Movie`, `Hall`, `Screening` (сеанс), `Ticket`, общий `AbstractEntity`
-- `domain.exception` — `CinemaException`, `ValidationException`, `NotFoundException`
-- `repository` — интерфейсы репозиториев, `repository.impl` — InMemory-реализации
+- `domain.exception` — `CinemaException`, `ValidationException`, `NotFoundException`, `DatabaseException`
+- `config` — настройка подключения и миграции базы данных
+- `repository` — интерфейсы репозиториев, `repository.jdbc` — JDBC-реализации
 - `service` — доменные сервисы `MovieService`, `HallService`, `ScreeningService`, `TicketService` с бизнес-правилами, `service.validator` — проверки входных данных
 - `ui` — консольный интерфейс; `ui.command` — команды меню (паттерн «Команда»), `ui.Menu` — вызывающая сторона
+- `resources/db/migration` — SQL-миграции
 
 ## Правила
 

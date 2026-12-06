@@ -1,6 +1,7 @@
 package ru.cinema.domain.entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public class Ticket extends AbstractEntity<UUID> {
@@ -22,6 +23,23 @@ public class Ticket extends AbstractEntity<UUID> {
         this.seat = seat;
         this.customerName = customerName;
         this.price = screening.getPrice();
+    }
+
+    public Ticket(
+            UUID id,
+            Screening screening,
+            int row,
+            int seat,
+            String customerName,
+            BigDecimal price,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt) {
+        super(id, createdAt, updatedAt);
+        this.screening = screening;
+        this.row = row;
+        this.seat = seat;
+        this.customerName = customerName;
+        this.price = price;
     }
 
     public Screening getScreening() {
