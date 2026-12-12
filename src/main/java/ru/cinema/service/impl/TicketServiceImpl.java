@@ -61,6 +61,15 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
+    public List<Ticket> getAllTickets() {
+        return tickets.findAll().stream()
+                .sorted(Comparator.comparing((Ticket ticket) -> ticket.getScreening().getStartTime())
+                        .thenComparingInt(Ticket::getRow)
+                        .thenComparingInt(Ticket::getSeat))
+                .toList();
+    }
+
+    @Override
     public List<Ticket> getTicketsOfScreening(UUID screeningId) {
         screeningService.getScreening(screeningId);
         return tickets.findByScreeningId(screeningId).stream()
