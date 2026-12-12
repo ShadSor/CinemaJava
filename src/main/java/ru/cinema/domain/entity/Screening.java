@@ -26,6 +26,21 @@ public class Screening extends AbstractEntity<UUID> {
         this.price = price;
     }
 
+    public Screening(
+            UUID id,
+            Movie movie,
+            Hall hall,
+            LocalDateTime startTime,
+            BigDecimal price,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt) {
+        super(id, createdAt, updatedAt);
+        this.movie = movie;
+        this.hall = hall;
+        this.startTime = startTime;
+        this.price = price;
+    }
+
     public Movie getMovie() {
         return movie;
     }
