@@ -120,7 +120,7 @@ public final class WebApp {
             HallService hallService,
             ScreeningService screeningService,
             TicketService ticketService) {
-        add(context, "home", new HomeServlet(), "/");
+        add(context, "home", new HomeServlet(), "");
         add(context, "movies", new MoviesServlet(movieService), "/movies");
         add(context, "movieForm", new MovieFormServlet(movieService), "/movies/new");
         add(context, "halls", new HallsServlet(hallService), "/halls");
