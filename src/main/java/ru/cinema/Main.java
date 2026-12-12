@@ -37,6 +37,7 @@ import ru.cinema.ui.command.SearchMoviesCommand;
 import ru.cinema.ui.command.SearchTicketsCommand;
 import ru.cinema.ui.command.SellTicketCommand;
 import ru.cinema.ui.command.ShowSeatsCommand;
+import ru.cinema.web.WebApp;
 
 import javax.sql.DataSource;
 import java.time.Clock;
@@ -46,6 +47,11 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
+        if (hasFlag(args, "--web")) {
+            WebApp.start(readPort(args));
+            return;
+        }
+
         final DataSource dataSource;
         try {
             dataSource = DatabaseConfig.createDataSource();
@@ -104,5 +110,14 @@ public class Main {
             }
         }
         return false;
+    }
+
+    private static int readPort(String[] args) {
+        for (String arg : args) {
+            if (arg.startsWith("--port=")) {
+                return Integer.parseInt(arg.substring("--port=".length()));
+            }
+        }
+        return 8080;
     }
 }

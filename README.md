@@ -1,7 +1,7 @@
 # CinemaJava
 
-Консольное приложение для кинотеатра: фильмы, залы, сеансы и продажа билетов.
-Данные хранятся в PostgreSQL.
+Приложение для кинотеатра: фильмы, залы, сеансы и продажа билетов.
+Есть веб-интерфейс на сервлетах и консольный интерфейс, данные хранятся в PostgreSQL.
 
 ## База данных
 
@@ -16,7 +16,16 @@ docker compose up -d db
 Параметры подключения задаются переменными окружения `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 По умолчанию используются `jdbc:postgresql://127.0.0.1:5434/cinema`, пользователь `cinema` и пароль `cinema`.
 
-## Запуск
+## Веб-версия
+
+```
+./gradlew run --console=plain --args="--web"
+```
+
+Приложение будет доступно по адресу http://localhost:8080.
+Порт можно изменить: `--args="--web --port=8081"`.
+
+## Консольная версия
 
 ```
 ./gradlew run --console=plain
@@ -30,7 +39,14 @@ docker compose up -d db
 ## Запуск в Docker
 
 ```
-docker compose run --rm app
+docker compose up --build
+```
+
+Веб-версия будет доступна по адресу http://localhost:8080.
+Консольную версию можно запустить так:
+
+```
+docker compose run --rm app --empty
 ```
 
 ## Структура
@@ -41,6 +57,8 @@ docker compose run --rm app
 - `repository` — интерфейсы репозиториев, `repository.jdbc` — JDBC-реализации
 - `service` — доменные сервисы `MovieService`, `HallService`, `ScreeningService`, `TicketService` с бизнес-правилами, `service.validator` — проверки входных данных
 - `ui` — консольный интерфейс; `ui.command` — команды меню (паттерн «Команда»), `ui.Menu` — вызывающая сторона
+- `web` — сервлеты и запуск встроенного Tomcat
+- `webapp` — JSP-страницы и стили
 - `resources/db/migration` — SQL-миграции
 
 ## Правила

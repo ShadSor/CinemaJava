@@ -11,6 +11,8 @@ public interface TicketService {
 
     void refundTicket(UUID ticketId);
 
+    List<Ticket> getAllTickets();
+
     List<Ticket> getTicketsOfScreening(UUID screeningId);
 
     List<Ticket> searchTicketsByCustomer(String name);
