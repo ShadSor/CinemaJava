@@ -8,7 +8,6 @@ import ru.cinema.service.ScreeningService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 public class ScreeningsServlet extends BaseServlet {
 
@@ -31,7 +30,7 @@ public class ScreeningsServlet extends BaseServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             if ("cancel".equals(request.getParameter("action"))) {
-                screeningService.cancelScreening(UUID.fromString(request.getParameter("id")));
+                screeningService.cancelScreening(uuidParam(request, "id"));
             }
             redirect(response, request.getContextPath() + "/screenings");
         } catch (RuntimeException e) {

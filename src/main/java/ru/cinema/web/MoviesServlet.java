@@ -8,7 +8,6 @@ import ru.cinema.service.MovieService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 public class MoviesServlet extends BaseServlet {
 
@@ -35,7 +34,7 @@ public class MoviesServlet extends BaseServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             if ("delete".equals(request.getParameter("action"))) {
-                movieService.deleteMovie(UUID.fromString(request.getParameter("id")));
+                movieService.deleteMovie(uuidParam(request, "id"));
             }
             redirect(response, request.getContextPath() + "/movies");
         } catch (RuntimeException e) {

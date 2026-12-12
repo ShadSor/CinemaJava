@@ -36,10 +36,10 @@ public class ScreeningFormServlet extends BaseServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
-            final UUID movieId = UUID.fromString(request.getParameter("movieId"));
-            final UUID hallId = UUID.fromString(request.getParameter("hallId"));
-            final LocalDateTime startTime = LocalDateTime.parse(request.getParameter("startTime"));
-            final BigDecimal price = new BigDecimal(request.getParameter("price").replace(',', '.'));
+            final UUID movieId = uuidParam(request, "movieId");
+            final UUID hallId = uuidParam(request, "hallId");
+            final LocalDateTime startTime = dateTimeParam(request, "startTime");
+            final BigDecimal price = decimalParam(request, "price");
             screeningService.scheduleScreening(movieId, hallId, startTime, price);
             redirect(response, request.getContextPath() + "/screenings");
         } catch (RuntimeException e) {

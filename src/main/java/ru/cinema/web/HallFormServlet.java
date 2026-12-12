@@ -26,8 +26,8 @@ public class HallFormServlet extends BaseServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             final String name = request.getParameter("name");
-            final int rows = Integer.parseInt(request.getParameter("rows"));
-            final int seatsPerRow = Integer.parseInt(request.getParameter("seatsPerRow"));
+            final int rows = intParam(request, "rows");
+            final int seatsPerRow = intParam(request, "seatsPerRow");
             hallService.addHall(name, rows, seatsPerRow);
             redirect(response, request.getContextPath() + "/halls");
         } catch (RuntimeException e) {

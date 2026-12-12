@@ -27,8 +27,8 @@ public class MovieFormServlet extends BaseServlet {
         try {
             final String title = request.getParameter("title");
             final String genre = request.getParameter("genre");
-            final int duration = Integer.parseInt(request.getParameter("duration"));
-            final int ageLimit = Integer.parseInt(request.getParameter("ageLimit"));
+            final int duration = intParam(request, "duration");
+            final int ageLimit = intParam(request, "ageLimit");
             movieService.addMovie(title, duration, genre, ageLimit);
             redirect(response, request.getContextPath() + "/movies");
         } catch (RuntimeException e) {

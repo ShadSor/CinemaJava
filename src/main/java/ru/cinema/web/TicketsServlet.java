@@ -8,7 +8,6 @@ import ru.cinema.service.TicketService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 public class TicketsServlet extends BaseServlet {
 
@@ -35,7 +34,7 @@ public class TicketsServlet extends BaseServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             if ("refund".equals(request.getParameter("action"))) {
-                ticketService.refundTicket(UUID.fromString(request.getParameter("id")));
+                ticketService.refundTicket(uuidParam(request, "id"));
             }
             redirect(response, request.getContextPath() + "/tickets");
         } catch (RuntimeException e) {

@@ -26,7 +26,7 @@ public class SeatsServlet extends BaseServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            final UUID screeningId = UUID.fromString(request.getParameter("id"));
+            final UUID screeningId = uuidParam(request, "id");
             final Screening screening = screeningService.getScreening(screeningId);
             final List<Ticket> tickets = ticketService.getTicketsOfScreening(screeningId);
             request.setAttribute("screening", screening);
@@ -41,16 +41,17 @@ public class SeatsServlet extends BaseServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        final String screeningId = request.getParameter("screeningId");
+        final String screeningIdParam = request.getParameter("screeningId");
         try {
-            final int row = Integer.parseInt(request.getParameter("row"));
-            final int seat = Integer.parseInt(request.getParameter("seat"));
+            final UUID screeningId = uuidParam(request, "screeningId");
+            final int row = intParam(request, "row");
+            final int seat = intParam(request, "seat");
             final String customer = request.getParameter("customer");
-            final int age = Integer.parseInt(request.getParameter("age"));
-            ticketService.sellTicket(UUID.fromString(screeningId), row, seat, customer, age);
+            final int age = intParam(request, "age");
+            ticketService.sellTicket(screeningId, row, seat, customer, age);
             redirect(response, request.getContextPath() + "/screenings/seats?id=" + screeningId);
         } catch (RuntimeException e) {
-            fail(response, request.getContextPath() + "/screenings/seats?id=" + screeningId, e);
+            fail(response, request.getContextPath() + "/screenings/seats?id=" + screeningIdParam, e);
         }
     }
 }

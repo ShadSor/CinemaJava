@@ -8,7 +8,6 @@ import ru.cinema.service.HallService;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.UUID;
 
 public class HallsServlet extends BaseServlet {
 
@@ -31,7 +30,7 @@ public class HallsServlet extends BaseServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             if ("delete".equals(request.getParameter("action"))) {
-                hallService.deleteHall(UUID.fromString(request.getParameter("id")));
+                hallService.deleteHall(uuidParam(request, "id"));
             }
             redirect(response, request.getContextPath() + "/halls");
         } catch (RuntimeException e) {
